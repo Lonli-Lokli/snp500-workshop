@@ -8,13 +8,14 @@ import {
   ColumnDef,
   SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Calendar, Loader2, Search } from 'lucide-react';
+import { ArrowUpDown, Loader2, Search } from 'lucide-react';
 import {
   useGetTickerList,
   useGetMetricsByTicker,
   CompanyInfo,
 } from '../generated';
 import { Button } from './ui/button';
+import { DatePicker } from './ui/date-picker';
 import {
   Table,
   TableBody,
@@ -294,8 +295,8 @@ export function TickerTable() {
     onGlobalFilterChange: setSearchTerm,
   });
 
-  const handleDateChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedDate(event.target.value);
+  const handleDateChange = useCallback((date: string) => {
+    setSelectedDate(date);
   }, []);
 
   const handleRefresh = useCallback(() => {
@@ -334,16 +335,12 @@ export function TickerTable() {
       {/* Controls */}
       <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:space-x-4 sm:space-y-0">
         <div className="flex items-center space-x-2">
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-          <label htmlFor="date-picker" className="text-sm font-medium">
-            Date:
-          </label>
-          <input
-            id="date-picker"
-            type="date"
+          <label className="text-sm font-medium">Date:</label>
+          <DatePicker
             value={selectedDate}
             onChange={handleDateChange}
-            className="rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            placeholder="Select date"
+            className="w-48"
           />
         </div>
 

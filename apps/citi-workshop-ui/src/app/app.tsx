@@ -1,47 +1,51 @@
-import { Route, Routes, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Route, Routes, Navigate } from 'react-router-dom';
 import { TickerTable } from '../components/TickerTable';
+import { PriceHistory } from '../components/PriceHistory';
+import { CompanyProfiles } from '../components/CompanyProfiles';
+import { CompanyComparison } from '../components/CompanyComparison';
+import { Breadcrumbs } from '../components/ui/breadcrumbs';
+import { MobileMenu } from '../components/ui/mobile-menu';
+import { DesktopNavbar } from '../components/ui/desktop-navbar';
+import { MobileHeader } from '../components/ui/mobile-header';
 
 export function App() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleMobileMenuStateChange = (state: { isOpen: boolean }) => {
+    setIsMobileMenuOpen(state.isOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4">
-          <div className="flex h-16 items-center space-x-8">
-            <Link to="/" className="text-lg font-semibold">
-              S&P 500 Analytics
-            </Link>
-            <div className="flex space-x-6">
-              <Link 
-                to="/" 
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                Tickers
-              </Link>
-              <Link 
-                to="/metrics" 
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                Metrics
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      {/* Desktop Navigation */}
+      <DesktopNavbar />
+
+      {/* Mobile Navigation */}
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        onStateChange={handleMobileMenuStateChange}
+        onClose={closeMobileMenu}
+      />
+
+      {/* Mobile Header */}
+      <MobileHeader />
+
+      {/* Breadcrumbs */}
+      <Breadcrumbs />
 
       {/* Main Content */}
-      <main className="container mx-auto">
+      <main className="container mx-auto animate-in fade-in duration-300">
         <Routes>
-          <Route path="/" element={<TickerTable />} />
-          <Route
-            path="/metrics"
-            element={
-              <div className="p-6">
-                <h1 className="text-2xl font-bold">Metrics</h1>
-                <p className="text-muted-foreground">Coming soon...</p>
-              </div>
-            }
-          />
+          <Route path="/" element={<Navigate to="/companies" replace />} />
+          <Route path="/companies" element={<TickerTable />} />
+          <Route path="/prices" element={<PriceHistory />} />
+          <Route path="/profiles" element={<CompanyProfiles />} />
+          <Route path="/comparison" element={<CompanyComparison />} />
         </Routes>
       </main>
     </div>
