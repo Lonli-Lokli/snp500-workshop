@@ -1,0 +1,286 @@
+openapi: 3.0.3
+info:
+  title: S&P 500 Trade Analytics API
+  version: 1.0.0
+  description: REST API for historical trade data (price & volume)
+servers:
+  - url: http://localhost:8000/api
+    description: Local development
+
+tags:
+  - name: Tickers
+    description: Ticker discovery and lookup
+  - name: Prices
+    description: Price and volume time series
+  - name: Metrics
+    description: Aggregate analytical metrics
+
+paths:
+  /v1/tickers:
+    get:
+      tags: [Tickers]
+      summary: List tickers available on a specific date
+      description: Returns the set of tickers that have data for the given date.
+      operationId: getTickerList
+      parameters:
+        - $ref: '#/components/parameters/DateParam'
+      responses:
+        '200':
+          description: Tickers available for the given date
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TickerListResponse'
+              examples:
+                sample:
+                  value:
+                    date: "2025-01-02"
+                    tickers: ["AAPL", "MSFT", "GOOGL"]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/tickers/{ticker}/prices:
+    get:
+      tags: [Prices]
+      summary: Get historical prices for a ticker
+      description: Optionally filter by `from`/`to` date range (inclusive).
+      operationId: getPricesByTicker
+      parameters:
+        - $ref: '#/components/parameters/TickerPath'
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Price & volume time series for the ticker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PricesByTickerResponse'
+              examples:
+                sample:
+                  value:
+                    ticker: "AAPL"
+                    prices:
+                      - { date: "2025-01-02", ticker: "AAPL", price: 195.32, volume: 128765432 }
+                      - { date: "2025-01-03", ticker: "AAPL", price: 196.11, volume: 104332100 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/prices:range:
+    post:
+      tags: [Prices]
+      summary: Get prices for multiple tickers in a date range
+      description: Returns a map of ticker to its price/volume series within the range.
+      operationId: getPricesByRange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RangeQueryRequest'
+            examples:
+              sample:
+                value:
+                  tickers: ["AAPL", "MSFT"]
+                  from: "2024-12-01"
+                  to: "2025-01-31"
+      responses:
+        '200':
+          description: Time series grouped by ticker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RangeQueryResponse'
+              examples:
+                sample:
+                  value:
+                    from: "2024-12-01"
+                    to: "2025-01-31"
+                    data:
+                      AAPL:
+                        - { date: "2024-12-02", ticker: "AAPL", price: 192.45, volume: 100120000 }
+                      MSFT:
+                        - { date: "2024-12-02", ticker: "MSFT", price: 371.20, volume: 81234000 }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/tickers/{ticker}/metrics:
+    get:
+      tags: [Metrics]
+      summary: Aggregate metrics for a ticker
+      operationId: getMetricsByTicker
+      parameters:
+        - $ref: '#/components/parameters/TickerPath'
+      responses:
+        '200':
+          description: Aggregate metrics computed from all available history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TickerMetrics'
+              examples:
+                sample:
+                  value:
+                    ticker: "AAPL"
+                    from: "2020-01-02"
+                    to: "2025-01-31"
+                    count: 1250
+                    avgPrice: 172.34
+                    minPrice: 116.12
+                    maxPrice: 199.12
+                    totalVolume: 1234567890
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  headers:
+    RequestId:
+      description: Correlation ID for troubleshooting
+      schema:
+        type: string
+
+  parameters:
+    DateParam:
+      name: date
+      in: query
+      required: true
+      description: Date in ISO format YYYY-MM-DD
+      schema:
+        type: string
+        format: date
+    FromDate:
+      name: from
+      in: query
+      required: false
+      description: Start date (inclusive), ISO format YYYY-MM-DD
+      schema:
+        type: string
+        format: date
+    ToDate:
+      name: to
+      in: query
+      required: false
+      description: End date (inclusive), ISO format YYYY-MM-DD
+      schema:
+        type: string
+        format: date
+    TickerPath:
+      name: ticker
+      in: path
+      required: true
+      description: Stock ticker symbol (case-insensitive)
+      schema:
+        type: string
+        example: AAPL
+
+  responses:
+    BadRequest:
+      description: Invalid input (missing/invalid parameters or body)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            badDate:
+              value:
+                error: "BadRequest"
+                message: "Invalid date format; expected YYYY-MM-DD"
+    NotFound:
+      description: Resource not found (e.g., no data for ticker)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missingTicker:
+              value:
+                error: "NotFound"
+                message: "Ticker 'ABCX' was not found"
+
+  schemas:
+    Trade:
+      type: object
+      required: [date, ticker, price, volume]
+      properties:
+        date:    { type: string, format: date, example: "2025-01-02" }
+        ticker:  { type: string, example: "AAPL" }
+        price:   { type: number, format: float, example: 195.32 }
+        volume:  { type: integer, format: int64, example: 128765432 }
+
+    TickerListResponse:
+      type: object
+      required: [date, tickers]
+      properties:
+        date: { type: string, format: date, example: "2025-01-02" }
+        tickers:
+          type: array
+          items: { type: string }
+          example: ["AAPL", "MSFT", "GOOGL"]
+
+    PricesByTickerResponse:
+      type: object
+      required: [ticker, prices]
+      properties:
+        ticker: { type: string, example: "AAPL" }
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trade'
+
+    RangeQueryRequest:
+      type: object
+      required: [tickers, from, to]
+      properties:
+        tickers:
+          type: array
+          minItems: 1
+          items: { type: string }
+        from: { type: string, format: date }
+        to:   { type: string, format: date }
+
+    RangeQueryResponse:
+      type: object
+      required: [from, to, data]
+      properties:
+        from: { type: string, format: date }
+        to:   { type: string, format: date }
+        data:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/Trade'
+          description: Map of ticker -> list of Trade objects
+
+    TickerMetrics:
+      type: object
+      required: [ticker, from, to, count, avgPrice, minPrice, maxPrice, totalVolume, last]
+      properties:
+        ticker: { type: string, example: "AAPL" }
+        from:   { type: string, format: date }
+        to:     { type: string, format: date }
+        count:  { type: integer, minimum: 0, example: 1250 }
+        avgPrice: { type: number, format: float, example: 172.34 }
+        minPrice: { type: number, format: float, example: 116.12 }
+        maxPrice: { type: number, format: float, example: 199.12 }
+        totalVolume: { type: integer, format: int64, example: 1234567890 }
+        last:
+          type: object
+          required: [date, price]
+          properties:
+            date:  { type: string, format: date }
+            price: { type: number, format: float }
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:   { type: string, example: "BadRequest" }
+        message: { type: string, example: "Invalid date format; expected YYYY-MM-DD" }
