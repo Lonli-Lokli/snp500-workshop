@@ -22,7 +22,9 @@ import type {
 
 import type {
   BadRequestResponse,
+  CompanyInfo,
   GetTickerListParams,
+  NotFoundResponse,
   TickerListResponse
 } from '.././models';
 
@@ -148,6 +150,132 @@ export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetTickerListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+/**
+ * Returns detailed company information including name, sector, description, and other corporate details.
+ * @summary Get company profile information
+ */
+export type getCompanyProfileResponse200 = {
+  data: CompanyInfo
+  status: 200
+}
+
+export type getCompanyProfileResponse400 = {
+  data: BadRequestResponse
+  status: 400
+}
+
+export type getCompanyProfileResponse404 = {
+  data: NotFoundResponse
+  status: 404
+}
+    
+export type getCompanyProfileResponseSuccess = (getCompanyProfileResponse200) & {
+  headers: Headers;
+};
+export type getCompanyProfileResponseError = (getCompanyProfileResponse400 | getCompanyProfileResponse404) & {
+  headers: Headers;
+};
+
+export type getCompanyProfileResponse = (getCompanyProfileResponseSuccess | getCompanyProfileResponseError)
+
+export const getGetCompanyProfileUrl = (ticker: string,) => {
+
+
+  
+
+  return `/v1/tickers/${ticker}/profile`
+}
+
+export const getCompanyProfile = async (ticker: string, options?: RequestInit): Promise<getCompanyProfileResponse> => {
+  
+  const res = await fetch(getGetCompanyProfileUrl(ticker),
+  {      
+    ...options,
+    method: 'GET'
+    
+    
+  }
+)
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  
+  const data: getCompanyProfileResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getCompanyProfileResponse
+}
+
+
+
+export const getGetCompanyProfileQueryKey = (ticker?: string,) => {
+    return [`/v1/tickers/${ticker}/profile`] as const;
+    }
+
+    
+export const getGetCompanyProfileQueryOptions = <TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = BadRequestResponse | NotFoundResponse>(ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCompanyProfileQueryKey(ticker);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCompanyProfile>>> = ({ signal }) => getCompanyProfile(ticker, { signal, ...fetchOptions });
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(ticker), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCompanyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCompanyProfile>>>
+export type GetCompanyProfileQueryError = BadRequestResponse | NotFoundResponse
+
+
+export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCompanyProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getCompanyProfile>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCompanyProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getCompanyProfile>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get company profile information
+ */
+
+export function useGetCompanyProfile<TData = Awaited<ReturnType<typeof getCompanyProfile>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanyProfile>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCompanyProfileQueryOptions(ticker,options)
 
   const query = useQuery(queryOptions , queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

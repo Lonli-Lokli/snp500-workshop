@@ -1,4 +1,12 @@
 import { setupWorker } from 'msw/browser';
-import { getTickersMock } from '../generated/mocks';
+import { 
+  getTickersMock,
+  getMetricsMock,
+  getPricesMock 
+} from '../generated/mocks';
 
-export const worker = setupWorker(...getTickersMock());
+export const worker = setupWorker(
+  ...getTickersMock(),
+  ...getMetricsMock(),
+  ...getPricesMock()
+);

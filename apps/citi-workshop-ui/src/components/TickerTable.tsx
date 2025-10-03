@@ -4,12 +4,14 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getFilteredRowModel,
+  getExpandedRowModel,
   flexRender,
   ColumnDef,
   SortingState,
+  ExpandedState,
 } from '@tanstack/react-table';
 import { ArrowUpDown, Calendar, Loader2, Search } from 'lucide-react';
-import { useGetTickerList } from '../generated';
+import { useGetTickerList, useGetMetricsByTicker, CompanyInfo } from '../generated';
 import { Button } from './ui/button';
 import {
   Table,
@@ -20,8 +22,12 @@ import {
   TableRow,
 } from './ui/table';
 
-interface TickerData {
-  symbol: string;
+interface CompanyData {
+  ticker: string;
+  name?: string;
+  sector?: string;
+  industry?: string;
+  marketCap?: number;
   index: number;
 }
 
@@ -31,6 +37,7 @@ export function TickerTable() {
   );
   const [sorting, setSorting] = useState<SortingState>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [expanded, setExpanded] = useState<ExpandedState>({});
 
   const {
     data: tickerData,
@@ -47,15 +54,64 @@ export function TickerTable() {
     }
   );
 
-  const tickers: TickerData[] =
-    (tickerData?.data && 'tickers' in tickerData.data
-      ? tickerData.data.tickers?.map((symbol: string, index: number) => ({
-          symbol,
+  const companies: CompanyData[] =
+    (tickerData?.data && 'companies' in tickerData.data
+      ? tickerData.data.companies?.map((company: CompanyInfo, index: number) => ({
+          ticker: company.ticker,
+          name: company.name,
+          sector: company.sector,
+          industry: company.industry,
+          marketCap: company.marketCap,
           index: index + 1,
         }))
       : []) || [];
 
-  const columns: ColumnDef<TickerData>[] = [
+  // Component to handle metrics loading using the proper hook
+  const MetricsDisplay = ({ symbol, isExpanded }: { symbol: string; isExpanded: boolean }) => {
+    
+    const { data: metricsData, isLoading, error } = useGetMetricsByTicker(symbol, {
+      query: { 
+        enabled: isExpanded, // Only fetch when expanded
+      },
+    });
+
+    if (!isExpanded) {
+      return <span className="text-muted-foreground text-sm">Click + to view metrics</span>;
+    }
+
+    if (isLoading) {
+      return (
+        <div className="flex items-center space-x-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span className="text-sm">Loading metrics...</span>
+        </div>
+      );
+    }
+
+    if (error) {
+      return <span className="text-red-500 text-xs">Error loading data</span>;
+    }
+
+    if (!metricsData?.data || !('avgPrice' in metricsData.data)) {
+      return <span className="text-muted-foreground text-xs">No data available</span>;
+    }
+
+    const metrics = metricsData.data;
+    
+    return (
+      <div className="space-y-1 text-xs">
+        <div>Last: <span className="font-mono">${metrics.last?.price?.toFixed(2) || '0.00'}</span></div>
+        <div>Avg: <span className="font-mono">${metrics.avgPrice?.toFixed(2) || '0.00'}</span></div>
+        <div>Vol: <span className="font-mono">{new Intl.NumberFormat().format(metrics.totalVolume || 0)}</span></div>
+        <div>Trades: <span className="font-mono">{metrics.count || 0}</span></div>
+        <div className="text-muted-foreground">
+          Range: ${metrics.minPrice?.toFixed(2) || '0.00'} - ${metrics.maxPrice?.toFixed(2) || '0.00'}
+        </div>
+      </div>
+    );
+  };
+
+  const columns: ColumnDef<CompanyData>[] = [
     {
       accessorKey: 'index',
       header: ({ column }) => (
@@ -69,43 +125,140 @@ export function TickerTable() {
         </Button>
       ),
       cell: ({ row }) => (
-        <div className="text-center font-mono text-sm">
+        <div className="text-center font-mono text-sm text-muted-foreground">
           {row.getValue('index')}
         </div>
       ),
-      size: 80,
+      size: 50,
     },
     {
-      accessorKey: 'symbol',
+      accessorKey: 'name',
       header: ({ column }) => (
         <Button
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="h-auto p-0 font-medium"
         >
-          Ticker Symbol
+          Company
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
-      cell: ({ row }) => (
-        <div className="font-mono text-sm font-semibold">
-          {row.getValue('symbol')}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const company = row.original;
+        
+        return (
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col">
+              <div className="font-semibold text-sm">
+                {company.name || company.ticker}
+              </div>
+              <div className="text-xs text-muted-foreground font-mono">
+                {company.ticker}
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => row.toggleExpanded()}
+              className="h-6 w-6 p-0 ml-2"
+            >
+              {row.getIsExpanded() ? '−' : '+'}
+            </Button>
+          </div>
+        );
+      },
       filterFn: 'includesString',
+      size: 300,
+    },
+    {
+      accessorKey: 'sector',
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="h-auto p-0 font-medium"
+        >
+          Sector
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const sector = row.getValue('sector') as string;
+        const industry = row.original.industry;
+        
+        return (
+          <div className="flex flex-col">
+            <div className="text-sm font-medium">
+              {sector || 'N/A'}
+            </div>
+            {industry && (
+              <div className="text-xs text-muted-foreground">
+                {industry}
+              </div>
+            )}
+          </div>
+        );
+      },
+      filterFn: 'includesString',
+      size: 180,
+    },
+    {
+      accessorKey: 'marketCap',
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="h-auto p-0 font-medium"
+        >
+          Market Cap
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const marketCap = row.getValue('marketCap') as number;
+        if (!marketCap) return <span className="text-muted-foreground">N/A</span>;
+        
+        const formatMarketCap = (value: number) => {
+          if (value >= 1e12) return `$${(value / 1e12).toFixed(2)}T`;
+          if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+          if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
+          return `$${value.toLocaleString()}`;
+        };
+        
+        return (
+          <div className="font-mono text-sm">
+            {formatMarketCap(marketCap)}
+          </div>
+        );
+      },
+      size: 120,
+    },
+    {
+      accessorKey: 'metrics',
+      header: 'Metrics',
+      cell: ({ row }) => {
+        const ticker = row.original.ticker;
+        const isExpanded = row.getIsExpanded();
+        return <MetricsDisplay symbol={ticker} isExpanded={isExpanded} />;
+      },
+      size: 220,
     },
   ];
 
   const table = useReactTable({
-    data: tickers,
+    data: companies,
     columns,
     onSortingChange: setSorting,
+    onExpandedChange: setExpanded,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
+    getRowCanExpand: () => true, // All rows can expand
     state: {
       sorting,
       globalFilter: searchTerm,
+      expanded,
     },
     onGlobalFilterChange: setSearchTerm,
   });
@@ -123,9 +276,9 @@ export function TickerTable() {
       {/* Header */}
       <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">S&P 500 Tickers</h1>
+          <h1 className="text-2xl font-bold tracking-tight">S&P 500 Companies</h1>
           <p className="text-muted-foreground">
-            View available tickers for a specific date
+            Browse available companies and click + to view detailed metrics on demand
           </p>
         </div>
         <div className="flex items-center space-x-2">
@@ -163,7 +316,7 @@ export function TickerTable() {
         <div className="flex items-center space-x-2">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
-            placeholder="Search tickers..."
+            placeholder="Search companies..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -176,7 +329,7 @@ export function TickerTable() {
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div>
             Showing {table.getFilteredRowModel().rows.length} of{' '}
-            {tickers.length} tickers for {tickerData.data.date}
+            {companies.length} active companies with live metrics for {tickerData.data.date}
           </div>
         </div>
       )}
@@ -206,7 +359,7 @@ export function TickerTable() {
                 <TableCell colSpan={columns.length} className="h-24 text-center">
                   <div className="flex items-center justify-center space-x-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Loading tickers...</span>
+                    <span>Loading companies...</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -214,30 +367,41 @@ export function TickerTable() {
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
                   <div className="text-destructive">
-                    Error loading tickers: {error.message}
+                    Error loading companies: {error.message}
                   </div>
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow data-state={row.getIsSelected() && 'selected'}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {row.getIsExpanded() && (
+                    <TableRow>
+                      <TableCell colSpan={columns.length} className="p-0">
+                        <div className="p-4 border-t bg-muted/50">
+                          <div className="space-y-2">
+                            <h4 className="font-semibold text-sm">Detailed Financial Metrics</h4>
+                            <MetricsDisplay symbol={row.original.ticker} isExpanded={true} />
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No tickers found for this date.
+                  No companies found for this date.
                 </TableCell>
               </TableRow>
             )}

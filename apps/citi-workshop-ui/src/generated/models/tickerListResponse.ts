@@ -5,8 +5,9 @@
  * REST API for historical trade data (price & volume)
  * OpenAPI spec version: 1.0.0
  */
+import type { CompanyInfo } from './companyInfo';
 
 export interface TickerListResponse {
   date: string;
-  tickers: string[];
+  companies: CompanyInfo[];
 }

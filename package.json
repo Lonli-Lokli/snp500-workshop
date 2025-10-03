@@ -64,5 +64,10 @@
   },
   "workspaces": [
     "apps/*"
-  ]
+  ],
+  "msw": {
+    "workerDirectory": [
+      "apps\\citi-workshop-ui\\public"
+    ]
+  }
 }

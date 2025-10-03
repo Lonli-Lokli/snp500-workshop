@@ -1,4 +1,5 @@
 export * from './badRequestResponse';
+export * from './companyInfo';
 export * from './dateParamParameter';
 export * from './error';
 export * from './fromDateParameter';

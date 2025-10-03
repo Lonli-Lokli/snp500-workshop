@@ -139,6 +139,40 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /v1/tickers/{ticker}/profile:
+    get:
+      tags: [Tickers]
+      summary: Get company profile information
+      description: Returns detailed company information including name, sector, description, and other corporate details.
+      operationId: getCompanyProfile
+      parameters:
+        - $ref: '#/components/parameters/TickerPath'
+      responses:
+        '200':
+          description: Company profile information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyInfo'
+              examples:
+                sample:
+                  value:
+                    ticker: "AAPL"
+                    name: "Apple Inc."
+                    sector: "Technology"
+                    industry: "Consumer Electronics"
+                    marketCap: 3000000000000
+                    description: "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide."
+                    website: "https://www.apple.com"
+                    headquarters: "Cupertino, CA"
+                    employees: 164000
+                    founded: 1976
+                    ceo: "Tim Cook"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
   headers:
     RequestId:
@@ -216,13 +250,22 @@ components:
 
     TickerListResponse:
       type: object
-      required: [date, tickers]
+      required: [date, companies]
       properties:
         date: { type: string, format: date, example: "2025-01-02" }
-        tickers:
+        companies:
           type: array
-          items: { type: string }
-          example: ["AAPL", "MSFT", "GOOGL"]
+          items:
+            $ref: '#/components/schemas/CompanyInfo'
+          example:
+            - ticker: "AAPL"
+              name: "Apple Inc."
+              sector: "Technology"
+              industry: "Consumer Electronics"
+            - ticker: "MSFT"
+              name: "Microsoft Corporation"
+              sector: "Technology"
+              industry: "Software"
 
     PricesByTickerResponse:
       type: object
@@ -277,6 +320,22 @@ components:
           properties:
             date:  { type: string, format: date }
             price: { type: number, format: float }
+
+    CompanyInfo:
+      type: object
+      required: [ticker, name, sector]
+      properties:
+        ticker: { type: string, example: "AAPL" }
+        name: { type: string, example: "Apple Inc." }
+        sector: { type: string, example: "Technology" }
+        industry: { type: string, example: "Consumer Electronics" }
+        marketCap: { type: number, format: int64, example: 3000000000000, description: "Market capitalization in USD" }
+        description: { type: string, example: "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide." }
+        website: { type: string, format: uri, example: "https://www.apple.com" }
+        headquarters: { type: string, example: "Cupertino, CA" }
+        employees: { type: integer, example: 164000 }
+        founded: { type: integer, example: 1976 }
+        ceo: { type: string, example: "Tim Cook" }
 
     Error:
       type: object

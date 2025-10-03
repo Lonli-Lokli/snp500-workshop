@@ -19,11 +19,14 @@ import type {
 } from 'msw';
 
 import type {
+  CompanyInfo,
   TickerListResponse
 } from '.././models';
 
 
-export const getGetTickerListResponseMock = (overrideResponse: Partial< TickerListResponse > = {}): TickerListResponse => ({date: faker.date.past().toISOString().split('T')[0], tickers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getGetTickerListResponseMock = (overrideResponse: Partial< TickerListResponse > = {}): TickerListResponse => ({date: faker.date.past().toISOString().split('T')[0], companies: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({ticker: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), sector: faker.string.alpha({length: {min: 10, max: 20}}), industry: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), marketCap: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), description: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), website: faker.helpers.arrayElement([faker.internet.url(), undefined]), headquarters: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), employees: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), founded: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ceo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined])})), ...overrideResponse})
+
+export const getGetCompanyProfileResponseMock = (overrideResponse: Partial< CompanyInfo > = {}): CompanyInfo => ({ticker: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), sector: faker.string.alpha({length: {min: 10, max: 20}}), industry: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), marketCap: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), description: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), website: faker.helpers.arrayElement([faker.internet.url(), undefined]), headquarters: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), employees: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), founded: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), undefined]), ceo: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ...overrideResponse})
 
 
 export const getGetTickerListMockHandler = (overrideResponse?: TickerListResponse | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<TickerListResponse> | TickerListResponse), options?: RequestHandlerOptions) => {
@@ -37,6 +40,19 @@ export const getGetTickerListMockHandler = (overrideResponse?: TickerListRespons
       })
   }, options)
 }
+
+export const getGetCompanyProfileMockHandler = (overrideResponse?: CompanyInfo | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CompanyInfo> | CompanyInfo), options?: RequestHandlerOptions) => {
+  return http.get('*/v1/tickers/:ticker/profile', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetCompanyProfileResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
 export const getTickersMock = () => [
-  getGetTickerListMockHandler()
+  getGetTickerListMockHandler(),
+  getGetCompanyProfileMockHandler()
 ]
