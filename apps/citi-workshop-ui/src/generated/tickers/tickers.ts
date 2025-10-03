@@ -20,13 +20,6 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
-import * as axios from 'axios';
-import type {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse
-} from 'axios';
-
 import type {
   BadRequestResponse,
   GetTickerListParams,
@@ -41,17 +34,57 @@ import type {
  * Returns the set of tickers that have data for the given date.
  * @summary List tickers available on a specific date
  */
-export const getTickerList = (
-    params: GetTickerListParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<TickerListResponse>> => {
+export type getTickerListResponse200 = {
+  data: TickerListResponse
+  status: 200
+}
+
+export type getTickerListResponse400 = {
+  data: BadRequestResponse
+  status: 400
+}
     
+export type getTickerListResponseSuccess = (getTickerListResponse200) & {
+  headers: Headers;
+};
+export type getTickerListResponseError = (getTickerListResponse400) & {
+  headers: Headers;
+};
+
+export type getTickerListResponse = (getTickerListResponseSuccess | getTickerListResponseError)
+
+export const getGetTickerListUrl = (params: GetTickerListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
     
-    return axios.default.get(
-      `/v1/tickers`,{
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/tickers?${stringifiedParams}` : `/v1/tickers`
+}
+
+export const getTickerList = async (params: GetTickerListParams, options?: RequestInit): Promise<getTickerListResponse> => {
+  
+  const res = await fetch(getGetTickerListUrl(params),
+  {      
     ...options,
-        params: {...params, ...options?.params},}
-    );
+    method: 'GET'
+    
+    
   }
+)
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  
+  const data: getTickerListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getTickerListResponse
+}
+
 
 
 export const getGetTickerListQueryKey = (params?: GetTickerListParams,) => {
@@ -59,16 +92,16 @@ export const getGetTickerListQueryKey = (params?: GetTickerListParams,) => {
     }
 
     
-export const getGetTickerListQueryOptions = <TData = Awaited<ReturnType<typeof getTickerList>>, TError = AxiosError<BadRequestResponse>>(params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getGetTickerListQueryOptions = <TData = Awaited<ReturnType<typeof getTickerList>>, TError = BadRequestResponse>(params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetTickerListQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTickerList>>> = ({ signal }) => getTickerList(params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTickerList>>> = ({ signal }) => getTickerList(params, { signal, ...fetchOptions });
 
       
 
@@ -78,39 +111,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type GetTickerListQueryResult = NonNullable<Awaited<ReturnType<typeof getTickerList>>>
-export type GetTickerListQueryError = AxiosError<BadRequestResponse>
+export type GetTickerListQueryError = BadRequestResponse
 
 
-export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = AxiosError<BadRequestResponse>>(
+export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = BadRequestResponse>(
  params: GetTickerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTickerList>>,
           TError,
           Awaited<ReturnType<typeof getTickerList>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = AxiosError<BadRequestResponse>>(
+export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = BadRequestResponse>(
  params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTickerList>>,
           TError,
           Awaited<ReturnType<typeof getTickerList>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = AxiosError<BadRequestResponse>>(
- params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = BadRequestResponse>(
+ params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary List tickers available on a specific date
  */
 
-export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = AxiosError<BadRequestResponse>>(
- params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useGetTickerList<TData = Awaited<ReturnType<typeof getTickerList>>, TError = BadRequestResponse>(
+ params: GetTickerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTickerList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

@@ -20,13 +20,6 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
-import * as axios from 'axios';
-import type {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse
-} from 'axios';
-
 import type {
   BadRequestResponse,
   NotFoundResponse,
@@ -40,15 +33,55 @@ import type {
 /**
  * @summary Aggregate metrics for a ticker
  */
-export const getMetricsByTicker = (
-    ticker: string, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<TickerMetrics>> => {
+export type getMetricsByTickerResponse200 = {
+  data: TickerMetrics
+  status: 200
+}
+
+export type getMetricsByTickerResponse400 = {
+  data: BadRequestResponse
+  status: 400
+}
+
+export type getMetricsByTickerResponse404 = {
+  data: NotFoundResponse
+  status: 404
+}
+    
+export type getMetricsByTickerResponseSuccess = (getMetricsByTickerResponse200) & {
+  headers: Headers;
+};
+export type getMetricsByTickerResponseError = (getMetricsByTickerResponse400 | getMetricsByTickerResponse404) & {
+  headers: Headers;
+};
+
+export type getMetricsByTickerResponse = (getMetricsByTickerResponseSuccess | getMetricsByTickerResponseError)
+
+export const getGetMetricsByTickerUrl = (ticker: string,) => {
+
+
+  
+
+  return `/v1/tickers/${ticker}/metrics`
+}
+
+export const getMetricsByTicker = async (ticker: string, options?: RequestInit): Promise<getMetricsByTickerResponse> => {
+  
+  const res = await fetch(getGetMetricsByTickerUrl(ticker),
+  {      
+    ...options,
+    method: 'GET'
     
     
-    return axios.default.get(
-      `/v1/tickers/${ticker}/metrics`,options
-    );
   }
+)
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  
+  const data: getMetricsByTickerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getMetricsByTickerResponse
+}
+
 
 
 export const getGetMetricsByTickerQueryKey = (ticker?: string,) => {
@@ -56,16 +89,16 @@ export const getGetMetricsByTickerQueryKey = (ticker?: string,) => {
     }
 
     
-export const getGetMetricsByTickerQueryOptions = <TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getGetMetricsByTickerQueryOptions = <TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = BadRequestResponse | NotFoundResponse>(ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetMetricsByTickerQueryKey(ticker);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMetricsByTicker>>> = ({ signal }) => getMetricsByTicker(ticker, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMetricsByTicker>>> = ({ signal }) => getMetricsByTicker(ticker, { signal, ...fetchOptions });
 
       
 
@@ -75,39 +108,39 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type GetMetricsByTickerQueryResult = NonNullable<Awaited<ReturnType<typeof getMetricsByTicker>>>
-export type GetMetricsByTickerQueryError = AxiosError<BadRequestResponse | NotFoundResponse>
+export type GetMetricsByTickerQueryError = BadRequestResponse | NotFoundResponse
 
 
-export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMetricsByTicker>>,
           TError,
           Awaited<ReturnType<typeof getMetricsByTicker>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMetricsByTicker>>,
           TError,
           Awaited<ReturnType<typeof getMetricsByTicker>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
- ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Aggregate metrics for a ticker
  */
 
-export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
- ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+export function useGetMetricsByTicker<TData = Awaited<ReturnType<typeof getMetricsByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
+ ticker: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsByTicker>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

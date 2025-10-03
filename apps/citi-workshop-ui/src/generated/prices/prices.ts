@@ -24,13 +24,6 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
-import * as axios from 'axios';
-import type {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse
-} from 'axios';
-
 import type {
   BadRequestResponse,
   GetPricesByTickerParams,
@@ -48,18 +41,64 @@ import type {
  * Optionally filter by `from`/`to` date range (inclusive).
  * @summary Get historical prices for a ticker
  */
-export const getPricesByTicker = (
-    ticker: string,
-    params?: GetPricesByTickerParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<PricesByTickerResponse>> => {
+export type getPricesByTickerResponse200 = {
+  data: PricesByTickerResponse
+  status: 200
+}
+
+export type getPricesByTickerResponse400 = {
+  data: BadRequestResponse
+  status: 400
+}
+
+export type getPricesByTickerResponse404 = {
+  data: NotFoundResponse
+  status: 404
+}
     
+export type getPricesByTickerResponseSuccess = (getPricesByTickerResponse200) & {
+  headers: Headers;
+};
+export type getPricesByTickerResponseError = (getPricesByTickerResponse400 | getPricesByTickerResponse404) & {
+  headers: Headers;
+};
+
+export type getPricesByTickerResponse = (getPricesByTickerResponseSuccess | getPricesByTickerResponseError)
+
+export const getGetPricesByTickerUrl = (ticker: string,
+    params?: GetPricesByTickerParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
     
-    return axios.default.get(
-      `/v1/tickers/${ticker}/prices`,{
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/tickers/${ticker}/prices?${stringifiedParams}` : `/v1/tickers/${ticker}/prices`
+}
+
+export const getPricesByTicker = async (ticker: string,
+    params?: GetPricesByTickerParams, options?: RequestInit): Promise<getPricesByTickerResponse> => {
+  
+  const res = await fetch(getGetPricesByTickerUrl(ticker,params),
+  {      
     ...options,
-        params: {...params, ...options?.params},}
-    );
+    method: 'GET'
+    
+    
   }
+)
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  
+  const data: getPricesByTickerResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPricesByTickerResponse
+}
+
 
 
 export const getGetPricesByTickerQueryKey = (ticker?: string,
@@ -68,17 +107,17 @@ export const getGetPricesByTickerQueryKey = (ticker?: string,
     }
 
     
-export const getGetPricesByTickerQueryOptions = <TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(ticker: string,
-    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+export const getGetPricesByTickerQueryOptions = <TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = BadRequestResponse | NotFoundResponse>(ticker: string,
+    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
-const {query: queryOptions, axios: axiosOptions} = options ?? {};
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetPricesByTickerQueryKey(ticker,params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPricesByTicker>>> = ({ signal }) => getPricesByTicker(ticker,params, { signal, ...axiosOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPricesByTicker>>> = ({ signal }) => getPricesByTicker(ticker,params, { signal, ...fetchOptions });
 
       
 
@@ -88,10 +127,10 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 }
 
 export type GetPricesByTickerQueryResult = NonNullable<Awaited<ReturnType<typeof getPricesByTicker>>>
-export type GetPricesByTickerQueryError = AxiosError<BadRequestResponse | NotFoundResponse>
+export type GetPricesByTickerQueryError = BadRequestResponse | NotFoundResponse
 
 
-export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string,
     params: undefined |  GetPricesByTickerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -99,10 +138,10 @@ export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPrices
           TError,
           Awaited<ReturnType<typeof getPricesByTicker>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string,
     params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -110,21 +149,21 @@ export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPrices
           TError,
           Awaited<ReturnType<typeof getPricesByTicker>>
         > , 'initialData'
-      >, axios?: AxiosRequestConfig}
+      >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string,
-    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get historical prices for a ticker
  */
 
-export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = AxiosError<BadRequestResponse | NotFoundResponse>>(
+export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPricesByTicker>>, TError = BadRequestResponse | NotFoundResponse>(
  ticker: string,
-    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, axios?: AxiosRequestConfig}
+    params?: GetPricesByTickerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricesByTicker>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -143,29 +182,64 @@ export function useGetPricesByTicker<TData = Awaited<ReturnType<typeof getPrices
  * Returns a map of ticker to its price/volume series within the range.
  * @summary Get prices for multiple tickers in a date range
  */
-export const getPricesByRange = (
-    rangeQueryRequest: RangeQueryRequest, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<RangeQueryResponse>> => {
+export type getPricesByRangeResponse200 = {
+  data: RangeQueryResponse
+  status: 200
+}
+
+export type getPricesByRangeResponse400 = {
+  data: BadRequestResponse
+  status: 400
+}
     
-    
-    return axios.default.post(
-      `/v1/prices:range`,
-      rangeQueryRequest,options
-    );
+export type getPricesByRangeResponseSuccess = (getPricesByRangeResponse200) & {
+  headers: Headers;
+};
+export type getPricesByRangeResponseError = (getPricesByRangeResponse400) & {
+  headers: Headers;
+};
+
+export type getPricesByRangeResponse = (getPricesByRangeResponseSuccess | getPricesByRangeResponseError)
+
+export const getGetPricesByRangeUrl = () => {
+
+
+  
+
+  return `/v1/prices:range`
+}
+
+export const getPricesByRange = async (rangeQueryRequest: RangeQueryRequest, options?: RequestInit): Promise<getPricesByRangeResponse> => {
+  
+  const res = await fetch(getGetPricesByRangeUrl(),
+  {      
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      rangeQueryRequest,)
   }
+)
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  
+  const data: getPricesByRangeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getPricesByRangeResponse
+}
 
 
 
-export const getGetPricesByRangeMutationOptions = <TError = AxiosError<BadRequestResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPricesByRange>>, TError,{data: RangeQueryRequest}, TContext>, axios?: AxiosRequestConfig}
+
+export const getGetPricesByRangeMutationOptions = <TError = BadRequestResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPricesByRange>>, TError,{data: RangeQueryRequest}, TContext>, fetch?: RequestInit}
 ): UseMutationOptions<Awaited<ReturnType<typeof getPricesByRange>>, TError,{data: RangeQueryRequest}, TContext> => {
 
 const mutationKey = ['getPricesByRange'];
-const {mutation: mutationOptions, axios: axiosOptions} = options ?
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, axios: undefined};
+      : {mutation: { mutationKey, }, fetch: undefined};
 
       
 
@@ -173,7 +247,7 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof getPricesByRange>>, {data: RangeQueryRequest}> = (props) => {
           const {data} = props ?? {};
 
-          return  getPricesByRange(data,axiosOptions)
+          return  getPricesByRange(data,fetchOptions)
         }
 
         
@@ -183,13 +257,13 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
 
     export type GetPricesByRangeMutationResult = NonNullable<Awaited<ReturnType<typeof getPricesByRange>>>
     export type GetPricesByRangeMutationBody = RangeQueryRequest
-    export type GetPricesByRangeMutationError = AxiosError<BadRequestResponse>
+    export type GetPricesByRangeMutationError = BadRequestResponse
 
     /**
  * @summary Get prices for multiple tickers in a date range
  */
-export const useGetPricesByRange = <TError = AxiosError<BadRequestResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPricesByRange>>, TError,{data: RangeQueryRequest}, TContext>, axios?: AxiosRequestConfig}
+export const useGetPricesByRange = <TError = BadRequestResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPricesByRange>>, TError,{data: RangeQueryRequest}, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof getPricesByRange>>,
         TError,

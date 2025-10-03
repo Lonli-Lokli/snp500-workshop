@@ -9,6 +9,7 @@ export default defineConfig({
       target: 'apps/citi-workshop-ui/src/generated/',
       schemas: 'apps/citi-workshop-ui/src/generated/models',
       client: 'react-query',          // generates React Query hooks
+      httpClient: 'fetch',            // use fetch instead of axios
       mode: 'tags-split',             // splits by OpenAPI tags
       mock: true,                     // generate MSW handlers + mock data
       clean: true,
