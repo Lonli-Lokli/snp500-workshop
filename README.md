@@ -1,95 +1,239 @@
-# CitiWorkshopUi
+# 📈 S&P Analytics - Financial Dashboard
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A modern, responsive financial analytics dashboard for S&P 500 companies built with React 19, TypeScript, and cutting-edge web technologies.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+![S&P Analytics](./apps/citi-workshop-ui/src/assets/logo.svg)
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/react-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## ✨ Features
 
-## Run tasks
+### 📊 **Multi-Page Financial Dashboard**
+- **Companies Overview** - Interactive table with S&P 500 company data
+- **Price History** - Historical price charts with date range selection
+- **Company Profiles** - Detailed company information and metrics
+- **Comparison Tool** - Multi-company price comparison charts
 
-To run the dev server for your app, use:
+### 🎨 **Modern UI/UX**
+- **Responsive Design** - Optimized for desktop, tablet, and mobile
+- **Professional Navigation** - Desktop navbar with mobile burger menu
+- **Interactive Charts** - Built with Recharts for data visualization
+- **Date Pickers** - Advanced date range selection with presets
+- **Loading States** - Smooth loading indicators and error handling
 
-```sh
-npx nx serve citi-workshop-ui
+### 🔧 **Technical Excellence**
+- **React 19** - Latest React with concurrent features
+- **TypeScript** - Full type safety throughout the application
+- **TanStack React Query** - Efficient data fetching and caching
+- **TanStack React Table** - Powerful table component with sorting/filtering
+- **Tailwind CSS** - Utility-first styling with custom design system
+- **Nx Monorepo** - Scalable development architecture
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+ 
+- npm or yarn
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Lonli-Lokli/snp500-workshop.git
+cd snp500-workshop
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run start
 ```
 
-To create a production bundle:
+The application will be available at `http://localhost:4200`
 
-```sh
-npx nx build citi-workshop-ui
+### Build for Production
+
+```bash
+# Build the application
+npm run build
+
+# The built files will be in dist/apps/citi-workshop-ui/
 ```
 
-To see all available targets to run for a project, run:
+## 🏗️ Project Structure
 
-```sh
-npx nx show project citi-workshop-ui
+```
+├── apps/
+│   └── citi-workshop-ui/          # Main React application
+│       ├── src/
+│       │   ├── app/               # Main app component and routing
+│       │   ├── components/        # React components
+│       │   │   ├── ui/           # Reusable UI components
+│       │   │   ├── TickerTable.tsx
+│       │   │   ├── PriceHistory.tsx
+│       │   │   ├── CompanyProfiles.tsx
+│       │   │   └── CompanyComparison.tsx
+│       │   ├── generated/         # Auto-generated API code
+│       │   ├── lib/              # Utility functions and hooks
+│       │   ├── mocks/            # MSW mock data
+│       │   └── assets/           # Images and SVG assets
+│       ├── public/               # Static assets
+│       └── index.html            # HTML entry point
+├── tools/                        # Build and development tools
+└── README.md                     # This file
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+## 🛠️ Technology Stack
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### **Frontend Framework**
+- **React 19** - Latest React with improved concurrent features
+- **TypeScript** - Static type checking for robust development
+- **Vite** - Fast build tool and development server
 
-## Add new projects
+### **State Management & Data Fetching**
+- **TanStack React Query v5** - Server state management with caching
+- **React Router v6** - Client-side routing with modern patterns
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+### **UI Components & Styling**
+- **Tailwind CSS** - Utility-first CSS framework
+- **Lucide React** - Beautiful SVG icon library
+- **TanStack React Table** - Powerful table component
+- **Recharts** - Composable charting library
+- **react-day-picker** - Flexible date picker component
+- **react-burger-menu** - Mobile navigation menu
 
-Use the plugin's generator to create new projects.
+### **API Integration**
+- **Orval** - OpenAPI code generator for TypeScript
+- **MSW (Mock Service Worker)** - API mocking for development
 
-To generate a new application, use:
+### **Development Tools**
+- **Nx** - Extensible dev tools for monorepos
+- **ESLint** - Code linting and formatting
+- **Vitest** - Unit testing framework
 
-```sh
-npx nx g @nx/react:app demo
+## 📱 Pages & Features
+
+### 1. Companies (`/companies`)
+- **Interactive Data Table** - Sortable columns, search functionality
+- **Company Metrics** - Key financial indicators
+- **Responsive Design** - Optimized for all screen sizes
+
+### 2. Price History (`/prices`)
+- **Interactive Charts** - Line and area charts with Recharts
+- **Date Range Picker** - Custom date selection with presets (7D, 30D, 90D, 1Y)
+- **Multiple Visualizations** - Switch between chart types
+- **Real-time Data** - Live price and volume information
+
+### 3. Company Profiles (`/profiles`)
+- **Company Cards** - Detailed company information
+- **Quick Add Feature** - Add companies by ticker symbol
+- **Metrics Display** - Market cap, employees, headquarters
+- **Visual Cards** - Professional card-based layout
+
+### 4. Comparison (`/comparison`)
+- **Multi-Company Charts** - Compare up to 10 companies
+- **Performance Metrics** - Calculate returns and statistics
+- **Interactive Legends** - Toggle company visibility
+- **Export Options** - Download chart data
+
+## 🎨 Design System
+
+### **Color Palette**
+- **Primary**: Blue gradient (#3B82F6 to #1E40AF)
+- **Secondary**: Tailwind gray scale
+- **Success**: Green (#16A34A)
+- **Error**: Red (#DC2626)
+
+### **Typography**
+- **Headers**: System fonts with gradient effects
+- **Body**: Clean, readable sans-serif
+- **Monospace**: For numerical data display
+
+### **Components**
+- **Buttons** - Multiple variants with hover states
+- **Cards** - Elevated surfaces with shadows
+- **Tables** - Zebra striping with hover effects
+- **Charts** - Professional financial visualization
+
+## 🔧 Development
+
+### **API Code Generation**
+```bash
+# Generate TypeScript API client from OpenAPI spec
+npm run generate:api
 ```
 
-To generate a new library, use:
+### **Mock Data**
+The application uses MSW (Mock Service Worker) for development:
+- **Realistic Data** - Custom mock handlers with proper S&P 500 tickers
+- **API Simulation** - Simulates real API responses with delays
+- **Development Mode** - Automatic mocking in development environment
 
-```sh
-npx nx g @nx/react:lib mylib
+### **Custom Hooks**
+- `useMediaQuery` - Responsive breakpoint detection
+- `useClickOutside` - Handle outside clicks for dropdowns
+
+### **Performance Optimizations**
+- **React.memo** - Component memoization for expensive renders
+- **useMemo/useCallback** - Value and function memoization
+- **Code Splitting** - Route-based code splitting
+- **Asset Optimization** - SVG icons and optimized images
+
+## 📱 Mobile Experience
+
+### **Responsive Navigation**
+- **Desktop** - Horizontal navbar with active states
+- **Mobile** - Burger menu with slide-out navigation
+- **Breadcrumbs** - Mobile-only breadcrumb navigation
+
+### **Touch Optimizations**
+- **Larger Touch Targets** - Mobile-friendly button sizes
+- **Swipe Gestures** - Table horizontal scrolling
+- **Optimized Charts** - Touch-friendly chart interactions
+
+## 🚀 Deployment
+
+### **Build Configuration**
+- **Vite Production Build** - Optimized bundle with tree shaking
+- **Asset Optimization** - Compressed images and fonts
+- **Modern Browser Support** - ES2020+ with polyfills
+
+### **Environment Variables**
+```bash
+# API Configuration
+VITE_API_BASE_URL=https://api.your-domain.com
+
+# Feature Flags
+VITE_ENABLE_MOCK_API=false
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+## 🤝 Contributing
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+1. **Fork the repository**
+2. **Create your feature branch** (`git checkout -b feature/amazing-feature`)
+3. **Commit your changes** (`git commit -m 'Add some amazing feature'`)
+4. **Push to the branch** (`git push origin feature/amazing-feature`)
+5. **Open a Pull Request**
 
-## Set up CI!
+### **Development Guidelines**
+- **TypeScript First** - All new code should be TypeScript
+- **Component Testing** - Write tests for new components
+- **Responsive Design** - Ensure mobile compatibility
+- **Performance** - Consider performance implications
 
-### Step 1
+## 📄 License
 
-To connect to Nx Cloud, run the following command:
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-```sh
-npx nx connect
-```
+## 🙏 Acknowledgments
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+- **S&P 500 Data** - Historical market data simulation
+- **Design Inspiration** - Modern financial dashboard patterns
+- **Open Source Libraries** - Built on top of amazing open source tools
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+---
 
-### Step 2
+**Built with ❤️ by the S&P Analytics Team**
 
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/react-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
+For questions or support, please open an issue on GitHub.
 - [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 - [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 - [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
