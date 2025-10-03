@@ -78,7 +78,7 @@ export const getGetPricesByTickerUrl = (ticker: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/v1/tickers/${ticker}/prices?${stringifiedParams}` : `/v1/tickers/${ticker}/prices`
+  return stringifiedParams.length > 0 ? `${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/prices?${stringifiedParams}` : `${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/prices`
 }
 
 export const getPricesByTicker = async (ticker: string,
@@ -103,7 +103,7 @@ export const getPricesByTicker = async (ticker: string,
 
 export const getGetPricesByTickerQueryKey = (ticker?: string,
     params?: GetPricesByTickerParams,) => {
-    return [`/v1/tickers/${ticker}/prices`, ...(params ? [params]: [])] as const;
+    return [`${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/prices`, ...(params ? [params]: [])] as const;
     }
 
     
@@ -206,7 +206,7 @@ export const getGetPricesByRangeUrl = () => {
 
   
 
-  return `/v1/prices:range`
+  return `${import.meta.env.VITE_API_BASE_URL}/v1/prices:range`
 }
 
 export const getPricesByRange = async (rangeQueryRequest: RangeQueryRequest, options?: RequestInit): Promise<getPricesByRangeResponse> => {

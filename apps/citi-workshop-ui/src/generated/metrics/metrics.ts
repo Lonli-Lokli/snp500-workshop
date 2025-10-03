@@ -62,7 +62,7 @@ export const getGetMetricsByTickerUrl = (ticker: string,) => {
 
   
 
-  return `/v1/tickers/${ticker}/metrics`
+  return `${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/metrics`
 }
 
 export const getMetricsByTicker = async (ticker: string, options?: RequestInit): Promise<getMetricsByTickerResponse> => {
@@ -85,7 +85,7 @@ export const getMetricsByTicker = async (ticker: string, options?: RequestInit):
 
 
 export const getGetMetricsByTickerQueryKey = (ticker?: string,) => {
-    return [`/v1/tickers/${ticker}/metrics`] as const;
+    return [`${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/metrics`] as const;
     }
 
     

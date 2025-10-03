@@ -12,7 +12,8 @@ import {
   Bar,
 } from 'recharts';
 import { TrendingUp, Plus, X, BarChart3 } from 'lucide-react';
-import { useGetPricesByRange, Trade } from '../generated';
+import { Trade } from '../generated';
+import { useGetPricesByRangeWithFallback } from '../lib/apiHooks';
 import { Button } from './ui/button';
 import { DateRangePicker } from './ui/date-range-picker';
 
@@ -41,14 +42,7 @@ export function CompanyComparison() {
     isPending: isLoading,
     error,
     mutate: fetchPricesData,
-  } = useGetPricesByRange({
-    mutation: {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      onError: (error: any) => {
-        console.error('Error fetching price data:', error);
-      },
-    },
-  });
+  } = useGetPricesByRangeWithFallback();
 
   // Process data for charts
   const chartData: ComparisonData[] = useMemo(() => {
@@ -154,11 +148,9 @@ export function CompanyComparison() {
 
   const handleFetchData = useCallback(() => {
     fetchPricesData({
-      data: {
-        tickers: selectedTickers,
-        from: dateRange.from,
-        to: dateRange.to,
-      }
+      tickers: selectedTickers,
+      from: dateRange.from,
+      to: dateRange.to,
     });
   }, [fetchPricesData, selectedTickers, dateRange]);
 

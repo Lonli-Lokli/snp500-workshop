@@ -13,6 +13,7 @@ export default defineConfig({
       mode: 'tags-split',             // splits by OpenAPI tags
       mock: true,                     // generate MSW handlers + mock data
       clean: true,
+      baseUrl: '${import.meta.env.VITE_API_BASE_URL}'
     },
     hooks: {
       // generate index files after Orval writes all files

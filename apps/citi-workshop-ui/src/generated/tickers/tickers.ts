@@ -67,7 +67,7 @@ export const getGetTickerListUrl = (params: GetTickerListParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/v1/tickers?${stringifiedParams}` : `/v1/tickers`
+  return stringifiedParams.length > 0 ? `${import.meta.env.VITE_API_BASE_URL}/v1/tickers?${stringifiedParams}` : `${import.meta.env.VITE_API_BASE_URL}/v1/tickers`
 }
 
 export const getTickerList = async (params: GetTickerListParams, options?: RequestInit): Promise<getTickerListResponse> => {
@@ -90,7 +90,7 @@ export const getTickerList = async (params: GetTickerListParams, options?: Reque
 
 
 export const getGetTickerListQueryKey = (params?: GetTickerListParams,) => {
-    return [`/v1/tickers`, ...(params ? [params]: [])] as const;
+    return [`${import.meta.env.VITE_API_BASE_URL}/v1/tickers`, ...(params ? [params]: [])] as const;
     }
 
     
@@ -193,7 +193,7 @@ export const getGetCompanyProfileUrl = (ticker: string,) => {
 
   
 
-  return `/v1/tickers/${ticker}/profile`
+  return `${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/profile`
 }
 
 export const getCompanyProfile = async (ticker: string, options?: RequestInit): Promise<getCompanyProfileResponse> => {
@@ -216,7 +216,7 @@ export const getCompanyProfile = async (ticker: string, options?: RequestInit): 
 
 
 export const getGetCompanyProfileQueryKey = (ticker?: string,) => {
-    return [`/v1/tickers/${ticker}/profile`] as const;
+    return [`${import.meta.env.VITE_API_BASE_URL}/v1/tickers/${ticker}/profile`] as const;
     }
 
     
