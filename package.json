@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "build": "npx nx run citi-workshop-ui:build",
     "start": "npx nx run citi-workshop-ui:serve",
     "generate:api": "orval --config orval.config.ts"
   },
